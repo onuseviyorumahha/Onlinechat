@@ -1,0 +1,270 @@
+# Bilingual Online Chat Platform - Setup Guide
+
+## Project Structure
+
+```
+online chat/
+├── client/                 # React frontend
+│   ├── src/
+│   │   ├── components/    # React components
+│   │   ├── pages/         # Page components
+│   │   ├── contexts/      # React contexts
+│   │   ├── services/      # API services
+│   │   ├── utils/         # Utility functions
+│   │   ├── locales/       # Translation files (EN/TR)
+│   │   └── types/         # TypeScript types
+│   └── package.json
+└── server/                 # Express backend
+    ├── src/
+    │   ├── controllers/   # Request handlers
+    │   ├── services/      # Business logic
+    │   ├── middleware/    # Express middleware
+    │   ├── routes/        # API routes
+    │   ├── config/        # Configuration
+    │   ├── utils/         # Utility functions
+    │   └── types/         # TypeScript types
+    ├── prisma/            # Database schema
+    └── package.json
+```
+
+## Prerequisites
+
+- Node.js 18+ (recommended)
+- PostgreSQL 12+
+- Redis 6+
+
+## Setup Instructions
+
+### 1. Database Setup
+
+#### PostgreSQL
+```bash
+# Create database
+createdb chatapp
+
+# Or using psql
+psql -U postgres
+CREATE DATABASE chatapp;
+```
+
+#### Redis
+Make sure Redis is running on localhost:6379 or update the connection URL in `.env`
+
+### 2. Backend Setup
+
+```bash
+cd server
+
+# Copy environment file
+copy .env.example .env
+
+# Install dependencies
+npm install
+
+# Update .env with your database credentials
+# DATABASE_URL="postgresql://user:password@localhost:5432/chatapp"
+
+# Generate Prisma client
+npm run prisma:generate
+
+# Run database migrations
+npm run prisma:migrate
+
+# Start development server
+npm run dev
+```
+
+The backend will run on http://localhost:5000
+
+### 3. Frontend Setup
+
+```bash
+cd client
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+```
+
+The frontend will run on http://localhost:5173
+
+## Environment Configuration
+
+### Backend (.env)
+```env
+NODE_ENV=development
+PORT=5000
+
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/chatapp"
+
+# Redis
+REDIS_URL=redis://localhost:6379
+
+# JWT - CHANGE THESE IN PRODUCTION!
+JWT_ACCESS_SECRET=your-access-secret-key-change-this
+JWT_REFRESH_SECRET=your-refresh-secret-key-change-this
+JWT_ACCESS_EXPIRY=15m
+JWT_REFRESH_EXPIRY=7d
+
+# Security
+BCRYPT_ROUNDS=10
+RATE_LIMIT_WINDOW=15
+RATE_LIMIT_MAX=100
+
+# CORS
+CORS_ORIGIN=http://localhost:5173
+```
+
+### Frontend (.env)
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+VITE_WS_URL=http://localhost:5000
+VITE_DEFAULT_LANGUAGE=en
+```
+
+## Features Implemented
+
+### Phase 1-5 (Completed)
+
+✅ **Project Setup**
+- Vite + React + TypeScript frontend
+- Express + TypeScript backend
+- Tailwind CSS for styling
+- PostgreSQL with Prisma ORM
+- Redis for session management
+
+✅ **Authentication System**
+- User registration with validation
+- User login with security features
+- JWT token-based authentication
+- Refresh token mechanism
+- Session management with Redis
+- Account lockout after failed attempts
+- Rate limiting on auth endpoints
+
+✅ **Bilingual Support (EN/TR)**
+- i18next configuration
+- Complete translations for auth flows
+- Language switcher component
+- Automatic language detection
+- Language preference persistence
+
+✅ **Security Features**
+- Password hashing with bcrypt (10 rounds)
+- JWT access tokens (15 min expiry)
+- JWT refresh tokens (7 days expiry)
+- HTTP-only cookies for refresh tokens
+- CORS protection
+- Helmet.js security headers
+- Rate limiting (login, register, API)
+- Input validation (Zod schemas)
+- XSS prevention
+
+✅ **Frontend Components**
+- Login form with validation
+- Registration form with validation
+- Protected routes
+- Language switcher
+- Header with navigation
+- Auth context for state management
+- API service with token refresh
+
+✅ **Backend API**
+- POST /api/auth/register - Create account
+- POST /api/auth/login - Login
+- POST /api/auth/logout - Logout
+- POST /api/auth/refresh - Refresh tokens
+- GET /api/users/me - Get current user
+- PUT /api/users/me - Update profile
+- DELETE /api/users/me - Delete account
+
+## Testing the Application
+
+1. Start PostgreSQL and Redis
+2. Start the backend: `cd server && npm run dev`
+3. Start the frontend: `cd client && npm run dev`
+4. Open http://localhost:5173
+5. Click "Create Account" to register
+6. Fill in the registration form
+7. Test language switching with EN/TR buttons
+8. Login with your credentials
+9. Access the chat page (protected route)
+
+## Next Steps (Not Yet Implemented)
+
+- Real-time chat with Socket.io
+- Chat rooms and private messaging
+- Message history
+- File sharing
+- User profiles with avatars
+- Email verification
+- Password reset flow
+- Online status indicators
+- Typing indicators
+
+## Database Schema
+
+### Users Table
+- id (UUID, primary key)
+- username (unique)
+- email (unique)
+- password_hash
+- display_name
+- preferred_language (en/tr)
+- avatar_url
+- is_active
+- is_verified
+- created_at
+- updated_at
+- last_login
+- failed_login_attempts
+- locked_until
+
+### Messages, Rooms, and RoomMembers tables are defined but not yet implemented in the API.
+
+## Troubleshooting
+
+### Database Connection Issues
+- Verify PostgreSQL is running
+- Check DATABASE_URL in .env
+- Run `npm run prisma:migrate` to create tables
+
+### Redis Connection Issues
+- Verify Redis is running: `redis-cli ping`
+- Check REDIS_URL in .env
+
+### Port Already in Use
+- Backend: Change PORT in server/.env
+- Frontend: Vite will prompt to use a different port
+
+### CORS Errors
+- Ensure CORS_ORIGIN in backend .env matches frontend URL
+- Check that credentials: true is set in both CORS configs
+
+## Development Notes
+
+- Frontend uses Vite for fast HMR
+- Backend uses nodemon for auto-restart
+- TypeScript for type safety on both ends
+- Prisma for type-safe database queries
+- Zod for runtime validation
+- React Hook Form for form handling
+- Zustand/Context for state management
+
+## Security Best Practices
+
+⚠️ **Before deploying to production:**
+
+1. Change JWT secrets in .env to strong random values
+2. Enable HTTPS/SSL
+3. Update CORS_ORIGIN to production domain
+4. Set NODE_ENV=production
+5. Review and adjust rate limits
+6. Enable email verification
+7. Set up proper logging and monitoring
+8. Use environment variables for all secrets
+9. Never commit .env files
+10. Use database connection pooling for production
